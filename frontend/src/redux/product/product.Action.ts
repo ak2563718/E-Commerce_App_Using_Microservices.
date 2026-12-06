@@ -45,12 +45,13 @@ export const sellerProduct = createAsyncThunk<any, string, {rejectValue:string}>
 )
 
 // 2.1. get all products
-export const getAllProducts = createAsyncThunk<any,void,{rejectValue:string}>(
+export const getAllProducts = createAsyncThunk<any,number,{rejectValue:string}>(
     'get/Allproduct',
-    async(_, { rejectWithValue })=>{
+    async(page, { rejectWithValue })=>{
         try {
             const { data } = await axios.get(`${product_uri}/product/products`,{
                 headers:{'Content-Type':'application/json'},
+                params:{page:page},
                 withCredentials:true,
             })
             return data;
@@ -151,6 +152,28 @@ export const searchProduct = createAsyncThunk<any, any, {rejectValue:string}>(
             const { data } = await axios.get(`${product_uri}/product/searchproduct`,{
                 params:{
                     search:search,
+                },
+                withCredentials:true,
+            })
+            return data;
+        } catch (error) {
+            if(axios.isAxiosError(error)){
+                return rejectWithValue(error.response?.data.message)
+            }
+            return rejectWithValue("something went wrong")
+        }
+    }
+)
+
+// 8. Search product by CategoryId
+export const searchByCategoryId = createAsyncThunk<any,any,{rejectValue:string}>(
+    'product/CategoryId',
+    async({categoryId,page=1}, { rejectWithValue})=>{
+        try {
+            const {data} = await axios.get(`${product_uri}/product/search/products/category`,{
+                params:{
+                    page:page,
+                    categoryId,
                 },
                 withCredentials:true,
             })

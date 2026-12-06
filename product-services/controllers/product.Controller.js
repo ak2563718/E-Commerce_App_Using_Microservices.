@@ -77,6 +77,10 @@ export const createProduct = asyncHandler(async(req, res, next)=>{
 
 // 2. Get all Product 
 export const getProduct = asyncHandler(async(req, res, next)=>{
+    const query = req.query.page || 1;
+    const limit = 10;
+    const page = parseInt(query) || 1;
+    const skip = (page -1) * limit;
     const product = await prisma.product.findMany({
         include:{
             category:true,
@@ -84,7 +88,24 @@ export const getProduct = asyncHandler(async(req, res, next)=>{
             attributes:true,
             variants:true,
             brand:true,
-        }
+        },
+        skip,
+        take:limit,
+    })
+    const data =[];
+    product.forEach((item)=>{
+        data.push({
+            id:item.id,
+            name:item.name,
+            category:item.category.name,
+            price:item.variants[0]?.costPrice,
+            originalPrice:item.variants[0]?.price,
+            rating:item.averageRating,
+            reviews:item.totalReviews,
+            image:item.images[0]?.url,
+            badge:Math.floor((item.variants[0]?.price-item.variants[0]?.costPrice)/item.variants[0]?.price * 100),
+            badgeColor:"#FF0000",
+        })
     })
     if(!product ){
         return next(new AppError("Product not found", 404))
@@ -92,7 +113,7 @@ export const getProduct = asyncHandler(async(req, res, next)=>{
     res.status(200).json({
         message:"Product found",
         success:true,
-        data:product,
+        data,
     })
 })
 
@@ -336,7 +357,11 @@ export const serachProduct = asyncHandler(async(req, res, next)=>{
 
 // search by categoryId
 export const productByCategory = asyncHandler(async(req, res, next)=>{
-    const { categoryId } = req.body;
+    const  categoryId  = req.query.categoryId;
+    const query = req.query.page|| 1;
+    const limit = 5;
+    const page = parseInt(query) || 1;
+    const skip = (page - 1) * limit;
     if(!categoryId){
         return next(new AppError("Category Id is required", 400))
     }
@@ -345,8 +370,8 @@ export const productByCategory = asyncHandler(async(req, res, next)=>{
            category:{
             OR:[
                 { id:categoryId },
-                { parent:{ id: categoryId}},
-                { parent: { parent: { id: categoryId}}}
+                { parentId:categoryId },
+                { parent:{parentId:categoryId}}
             ]
            }
         },
@@ -357,11 +382,14 @@ export const productByCategory = asyncHandler(async(req, res, next)=>{
             reviews:true,
             brand:true,
             category:true,
-        }
+        },
+        skip,
+        take:limit,
     })
     res.status(200).json({
         message:"Product found",
         success:true,
+        count:data.length,
         data
     })
 })

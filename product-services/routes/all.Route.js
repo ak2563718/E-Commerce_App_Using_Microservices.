@@ -29,7 +29,7 @@ router.get('/products/seller',authMiddleware,sellerMiddleware,getProductofSeller
 router.get('/products/:id',getProdctbyId)
 router.get('/products/slug/:slug',getProductbySlug)
 router.get('/searchproduct',serachProduct)
-router.get("/product/category",productByCategory)
+router.get("/search/products/category",productByCategory)
 router.patch('/products/:id',authMiddleware,sellerMiddleware,updateProduct)
 router.delete('/products/:id',authMiddleware,sellerMiddleware,deleteProductbyId)
 

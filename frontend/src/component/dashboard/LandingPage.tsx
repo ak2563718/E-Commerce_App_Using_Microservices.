@@ -1,5 +1,7 @@
 'use client'
-import { useState } from 'react'
+import { useAppDispatch } from '@/redux/hooks'
+import { getAllProducts } from '@/redux/product/product.Action'
+import { useEffect, useState } from 'react'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -21,8 +23,8 @@ interface Product {
   rating: number
   reviews: number
   image: string
-  badge?: string
-  badgeColor?: string
+  badge:number,
+  badgeColor:string,
 }
 
 // ─── Data ────────────────────────────────────────────────────────────────────
@@ -90,7 +92,7 @@ const categorySections: CategorySection[] = [
   },
 ]
 
-const products: Product[] = [
+const productsss = [
   {
     id: 1,
     name: 'Sony WH-1000XM5 Wireless Headphones',
@@ -286,6 +288,7 @@ function Stars({ rating }: { rating: number }) {
 
 function ProductCard({ product }: { product: Product }) {
   const [wishlisted, setWishlisted] = useState(false)
+  const dipatch = useAppDispatch()
   const discount = Math.round((1 - product.price / product.originalPrice) * 100)
 
   return (
@@ -308,14 +311,14 @@ function ProductCard({ product }: { product: Product }) {
             className="absolute top-3 left-3 text-white text-[10px] font-black px-2 py-1 rounded-lg"
             style={{ background: product.badgeColor }}
           >
-            {product.badge}
+            {product.badge}% off
           </span>
         )}
         {/* Discount tag */}
         {!product.badge && discount > 0 && (
           <span className="absolute top-3 left-3 text-white text-[10px] font-black px-2 py-1 rounded-lg"
             style={{ background: '#e91e8c' }}>
-            {discount}% off
+            {discount}
           </span>
         )}
         {/* Wishlist */}
@@ -360,8 +363,8 @@ function ProductCard({ product }: { product: Product }) {
           <span className="text-[11px] text-gray-400">({product.reviews.toLocaleString()})</span>
         </div>
         <div className="flex items-center gap-2 mt-auto pt-1">
-          <span className="text-base font-black text-gray-900">${product.price}</span>
-          <span className="text-xs text-gray-400 line-through">${product.originalPrice}</span>
+          <span className="text-base font-black text-gray-900">₹{product.price}</span>
+          <span className="text-xs text-gray-400 line-through">₹{product.originalPrice}</span>
         </div>
       </div>
     </div>
@@ -443,8 +446,22 @@ function CategoryShowcase({ section }: { section: CategorySection }) {
 
 export default function LandingPage() {
   const [activeFilter, setActiveFilter] = useState('All')
-  const filters = ['All', 'Electronics', 'Fashion', 'Mobiles', 'Beauty', 'Home', 'Sports', 'Books', 'Appliances']
-
+  const filters = ['All', 'Electronic', 'Fashion', 'Mobiles', 'Beauty', 'Home', 'Sports', 'Books', 'Appliances']
+  const [products,setProducts] = useState<Product[]>([])
+  const [page, setPage] = useState(1)
+  const dispatch = useAppDispatch()
+  useEffect(()=>{
+    const getProducts=async()=>{
+      const res = await dispatch(getAllProducts(page)).unwrap()
+      if(page ===1){
+        setProducts(res.data)
+      }else{
+        setProducts(prev=>[...prev,...res.data]);
+      }
+    }
+    getProducts()
+  },[page,dispatch])
+ console.log(activeFilter)
   const filtered = activeFilter === 'All'
     ? products
     : products.filter(p => p.category.toLowerCase() === activeFilter.toLowerCase())
@@ -580,6 +597,7 @@ export default function LandingPage() {
             <button
               className="px-8 py-3 rounded-xl font-bold text-sm border-2 transition-all duration-150 hover:bg-pink-50"
               style={{ color: '#e91e8c', borderColor: '#f8bbd0' }}
+              onClick={()=>setPage(page+1)}
             >
               Load More Products
             </button>

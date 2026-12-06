@@ -52,13 +52,6 @@ export const getCategory = asyncHandler(async(req, res, next)=>{
         where:{
             parentId:null,
             },
-        include: {
-        children: {
-        include: {
-            children: true,
-        },
-        },
-    },
     })
     if(!category){
         return next(new AppError("Category not Found", 404))
@@ -126,3 +119,4 @@ export const deleteCategory = asyncHandler(async (req, res, next) => {
 export const updateCategory = asyncHandler(async(req, res, next)=>{
 
 })
+

@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import LoadingSkeleton from './LoadingSkeleton'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import { getAllCategories } from '@/redux/category/category.Action'
+import { searchByCategoryId } from '@/redux/product/product.Action'
 
 
 const categories = [
@@ -19,7 +20,7 @@ const categories = [
     pill: 'New',
   },
   {
-    id: 'electronics',
+    id: 'electronic',
     label: 'Electronics',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -126,17 +127,18 @@ interface SubNavbarProps {
   onCategoryChange?: (id: string) => void
 }
 export default function SubNavbar({ onCategoryChange }: SubNavbarProps) {
-    const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null)
   const [ loading, setLoading] = useState(true)
   const dispatch = useAppDispatch();
-  const { category } = useAppSelector((state)=>state.category)
+  const [ category, setCategory] = useState<any[]>([])
+  const [categoryId, setCategoryId] = useState('')
   
   const handleSelect = (id: string) => {
     setActive(id)
     onCategoryChange?.(id)
   }
-
+    
   const scroll = (dir: 'left' | 'right') => {
     if (!scrollRef.current) return
     scrollRef.current.scrollBy({ left: dir === 'left' ? -200 : 200, behavior: 'smooth' })
@@ -146,6 +148,7 @@ export default function SubNavbar({ onCategoryChange }: SubNavbarProps) {
     const categoryinfo =async()=>{
     try {
       const res = await dispatch(getAllCategories()).unwrap();
+      setCategory(res.data)
     } catch (error) {
       console.log(error)
     }finally{
@@ -154,7 +157,18 @@ export default function SubNavbar({ onCategoryChange }: SubNavbarProps) {
     }
     categoryinfo()
   },[dispatch])
-
+  
+//   useEffect(() => {
+//   const getProduct =async()=>{
+//   const selectedCategory = category.find(
+//     (c) => c.slug === active
+//   );
+//   setCategoryId(selectedCategory?.id ?? null);
+//   const res =await dispatch(searchByCategoryId({categoryId:selectedCategory?.id})).unwrap();
+//   console.log(res.data)
+// }
+// getProduct()
+// }, [category, active]);
 
   return (
     <div

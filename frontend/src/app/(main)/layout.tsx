@@ -9,7 +9,7 @@ function Layout({children}:props) {
   return (
     <div>
         <Navbar/>
-        <SubNavbar/>
+        {/* <SubNavbar/> */}
         <div>{children}</div>
     </div>
   )
